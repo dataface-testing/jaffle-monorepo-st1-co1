@@ -8,7 +8,7 @@ text: |
 
 queries:
   monthly:
-    source: ./data/studio_kpis.csv
+    source: portfolio_data
     sql: |
       SELECT activity_month, monthly_active_players, new_registrations,
              net_revenue_usd, studio_net_revenue_usd,
@@ -21,7 +21,7 @@ queries:
       payer_conversion_rate: percent
 
   latest_complete_month:
-    source: ./data/studio_kpis.csv
+    source: portfolio_data
     sql: |
       SELECT activity_month, monthly_active_players, new_registrations,
              net_revenue_usd, studio_net_revenue_usd,
@@ -35,7 +35,7 @@ queries:
       payer_conversion_rate: percent
 
   title_snapshot:
-    source: ./data/title_performance.csv
+    source: portfolio_data
     sql: |
       SELECT title_name, lifecycle_stage, monthly_active_players,
              net_revenue_usd, avg_review_rating

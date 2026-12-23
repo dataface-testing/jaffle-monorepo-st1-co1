@@ -44,3 +44,12 @@
 #
 #   # dbt target override (defaults to DBT_TARGET env var, then profile default)
 #   # target: dev
+
+published_to: "https://staging.dbtcharts.com/st1-06co1/jaffle-monorepo-st1-co1/"
+
+sources:
+  portfolio_data:
+    type: csv
+    files:
+      studio_kpis: data/studio_kpis.csv
+      title_performance: data/title_performance.csv
