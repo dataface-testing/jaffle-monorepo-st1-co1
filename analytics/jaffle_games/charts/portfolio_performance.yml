@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=https://docs.dbtcharts.com/schema/board.json
+title: Jaffle Games Portfolio Performance
+notes: Studio revenue, player activity and title performance across the eight-title portfolio.
+text: |
+  Portfolio trends run from August 2025 through August 2026. August 2026 is partial
+  through August 5; headline KPIs and title comparisons use the latest complete
+  month, July 2026.
+
+queries:
+  monthly:
+    source: ./data/studio_kpis.csv
+    sql: |
+      SELECT activity_month, monthly_active_players, new_registrations,
+             net_revenue_usd, studio_net_revenue_usd,
+             payer_conversion_rate
+      FROM studio_kpis
+      ORDER BY activity_month
+    formats:
+      net_revenue_usd: currency
+      studio_net_revenue_usd: currency
+      payer_conversion_rate: percent
+
+  latest_complete_month:
+    source: ./data/studio_kpis.csv
+    sql: |
+      SELECT activity_month, monthly_active_players, new_registrations,
+             net_revenue_usd, studio_net_revenue_usd,
+             payer_conversion_rate
+      FROM studio_kpis
+      WHERE activity_month = (
+        SELECT max(activity_month) - INTERVAL '1 month' FROM studio_kpis
+      )
+    formats:
+      studio_net_revenue_usd: currency
+      payer_conversion_rate: percent
+
+  title_snapshot:
+    source: ./data/title_performance.csv
+    sql: |
+      SELECT title_name, lifecycle_stage, monthly_active_players,
+             net_revenue_usd, avg_review_rating
+      FROM title_performance
+      WHERE activity_month = (
+        SELECT max(activity_month) - INTERVAL '1 month' FROM title_performance
+      )
+      ORDER BY net_revenue_usd DESC, title_name
+    formats:
+      net_revenue_usd: currency
+      avg_review_rating: rating
+
+charts:
+  studio_revenue_kpi:
+    type: kpi
+    query: latest_complete_month
+    label: Studio Net Revenue · July 2026
+    value: studio_net_revenue_usd
+
+  active_players_kpi:
+    type: kpi
+    query: latest_complete_month
+    label: Monthly Active Players · July 2026
+    value: monthly_active_players
+
+  payer_conversion_kpi:
+    type: kpi
+    query: latest_complete_month
+    label: Payer Conversion · July 2026
+    value: payer_conversion_rate
+
+  revenue_trend:
+    type: line
+    query: monthly
+    title: Monthly Net Revenue
+    subtitle: Net revenue and studio share; August 2026 is partial
+    x: activity_month
+    y: [net_revenue_usd, studio_net_revenue_usd]
+
+  activity_trend:
+    type: line
+    query: monthly
+    title: Monthly Active Players
+    subtitle: Portfolio-wide unique players
+    x: activity_month
+    y: monthly_active_players
+
+  title_revenue:
+    type: bar
+    query: title_snapshot
+    title: July Net Revenue by Title
+    x: title_name
+    y: net_revenue_usd
+
+  title_detail:
+    type: table
+    query: title_snapshot
+    title: July Title Snapshot
+
+rows:
+  - cols:
+      - studio_revenue_kpi
+      - active_players_kpi
+      - payer_conversion_kpi
+
+  - cols:
+      - width: "60%"
+        rows:
+          - revenue_trend
+      - rows:
+          - activity_trend
+
+  - cols:
+      - width: "42%"
+        rows:
+          - title_revenue
+      - rows:
+          - title_detail
